@@ -6,8 +6,6 @@
     <title>SamTech - Gestão</title>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="style.css">
-    
-    <!-- Configurações para iOS (iPhone) -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="SamTech">
@@ -20,12 +18,10 @@
     <div class="container" id="tela-inicio">
         <div class="card">
             <h2>Bem-vindo!</h2>
-            <p>Gerencie sua loja de forma rápida e 100% offline.</p>
+            <p>Sistema completo de gestão.</p>
         </div>
-        
         <div class="card">
             <h2>Backup de Segurança</h2>
-            <p style="font-size: 13px; margin-bottom: 10px; color: #666;">Salve seus dados para não perder nada ao trocar de celular.</p>
             <button onclick="exportarBackup()">Exportar Dados (.json)</button>
             <button class="btn-secondary" onclick="document.getElementById('importFile').click()">Importar Backup</button>
             <input type="file" id="importFile" class="hidden" accept=".json" onchange="importarBackup(event)">
@@ -38,13 +34,10 @@
             <h2>Novo Cliente</h2>
             <label>Nome (Obrigatório)</label>
             <input type="text" id="cli-nome" placeholder="Ex: João da Silva">
-            
             <label>Contato (Obrigatório)</label>
             <input type="tel" id="cli-contato" placeholder="Ex: (24) 99999-9999">
-            
             <label>Endereço (Opcional)</label>
-            <input type="text" id="cli-endereco" placeholder="Rua, número, bairro">
-            
+            <input type="text" id="cli-endereco" placeholder="Rua, número...">
             <button onclick="salvarCliente()">Salvar Cliente</button>
         </div>
         <div class="card">
@@ -53,97 +46,157 @@
         </div>
     </div>
 
-    <!-- TELA ESTOQUE -->
+    <!-- TELA ESTOQUE E CADASTROS -->
     <div class="container hidden" id="tela-estoque">
         <div class="card">
-            <h2>Cadastrar Peça</h2>
+            <h2>Cadastrar Marca / Modelo</h2>
+            <label>Marca</label>
+            <input type="text" id="marca-nome" placeholder="Ex: Apple, Samsung...">
+            <button onclick="salvarMarca()" style="padding: 8px;">Adicionar Marca</button>
+            
+            <label style="margin-top: 15px;">Modelo</label>
+            <select id="select-marca-modelo"></select>
+            <input type="text" id="modelo-nome" placeholder="Ex: iPhone 13, Galaxy S22...">
+            <button onclick="salvarModelo()" style="padding: 8px;">Adicionar Modelo</button>
+        </div>
+
+        <div class="card">
+            <h2>Cadastrar Peça no Estoque</h2>
             <label>Nome da Peça</label>
-            <input type="text" id="peca-nome" placeholder="Ex: Tela iPhone 11">
+            <input type="text" id="peca-nome" placeholder="Ex: Tela OLED">
             
-            <label>Quantidade em Estoque</label>
+            <label>Modelo Compatível (Principal)</label>
+            <select id="peca-modelo"></select>
+            
+            <label>Outros Modelos Compatíveis (Segure Ctrl)</label>
+            <select id="peca-compativel" multiple style="height: 80px;"></select>
+
+            <label>Quantidade</label>
             <input type="number" id="peca-qtd" value="1">
-            
             <label>Preço de Custo (R$)</label>
             <input type="number" id="peca-custo" step="0.01" placeholder="0.00">
-            
             <label>Preço de Venda (R$)</label>
             <input type="number" id="peca-venda" step="0.01" placeholder="0.00">
-            
             <button onclick="salvarPeca()">Salvar Peça</button>
         </div>
+
         <div class="card">
             <h2>Estoque Atual</h2>
             <div id="lista-pecas"></div>
         </div>
     </div>
 
-    <!-- TELA ORDEM DE SERVIÇO (OS) -->
+    <!-- TELA ORDEM DE SERVIÇO -->
     <div class="container hidden" id="tela-os">
         <div class="card">
-            <h2>Nova Ordem de Serviço</h2>
+            <h2>Abertura de OS</h2>
             
             <label>Cliente</label>
             <select id="os-cliente"></select>
             
-            <label>Aparelho / Modelo</label>
-            <input type="text" id="os-aparelho" placeholder="Ex: iPhone 13 Pro Max">
-            
+            <div style="display: flex; gap: 10px;">
+                <div style="flex: 1;">
+                    <label>Marca</label>
+                    <select id="os-marca" onchange="carregarModelosOS()"></select>
+                </div>
+                <div style="flex: 1;">
+                    <label>Modelo</label>
+                    <select id="os-modelo"></select>
+                </div>
+            </div>
+
             <label>Defeito Relatado</label>
-            <textarea id="os-defeito" rows="2" placeholder="Ex: Tela quebrada, não liga..."></textarea>
+            <textarea id="os-defeito" rows="2"></textarea>
 
-            <h3 style="margin-top: 20px; font-size: 16px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Adicionar Itens</h3>
-            
-            <label>Descrição do Item</label>
-            <input type="text" id="os-item-desc" placeholder="Ex: Mão de obra, Tela, etc.">
-            
-            <label>Valor do Item (R$)</label>
-            <input type="number" id="os-item-valor" step="0.01" placeholder="0.00">
-            
-            <button class="btn-secondary" onclick="adicionarItemOS()">+ Adicionar à Lista</button>
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                <div style="flex: 1;">
+                    <label>Data Entrada</label>
+                    <input type="date" id="os-data-entrada">
+                </div>
+                <div style="flex: 1;">
+                    <label>Status</label>
+                    <select id="os-status">
+                        <option value="Aberta">Aberta</option>
+                        <option value="Aguardando Peça">Aguardando Peça</option>
+                        <option value="Em Andamento">Em Andamento</option>
+                        <option value="Concluída">Concluída</option>
+                    </select>
+                </div>
+            </div>
 
-            <div id="lista-itens-os" style="margin-top: 15px; font-size: 14px; background: var(--bg-color); padding: 10px; border-radius: 5px;"></div>
+            <h3 style="margin-top: 20px;">Adicionar Itens à OS</h3>
+            <select id="os-tipo-item" onchange="mudarTipoItem()">
+                <option value="servico">Mão de Obra / Serviço Livre</option>
+                <option value="peca">Peça do Estoque</option>
+            </select>
 
-            <h3 style="margin-top: 20px; font-size: 16px; border-bottom: 1px solid #ccc; padding-bottom: 5px;">Finalização</h3>
-            
+            <!-- Item: Serviço -->
+            <div id="div-item-servico">
+                <label>Descrição do Serviço</label>
+                <input type="text" id="os-item-desc" placeholder="Ex: Troca de conector">
+                <label>Valor (R$)</label>
+                <input type="number" id="os-item-valor" step="0.01" placeholder="0.00">
+            </div>
+
+            <!-- Item: Peça -->
+            <div id="div-item-peca" class="hidden">
+                <label>Selecione a Peça</label>
+                <select id="os-peca-id" onchange="preencherValorPeca()"></select>
+                <small style="color:red; display:block; margin-top:5px;" id="aviso-estoque"></small>
+            </div>
+
+            <button class="btn-secondary" onclick="adicionarItemOS()" style="margin-top: 10px;">+ Adicionar Item</button>
+
+            <div id="lista-itens-os" style="margin-top: 15px; background: var(--bg-color); padding: 10px; border-radius: 5px;"></div>
+
+            <h3 style="margin-top: 20px;">Finalização</h3>
             <label>Desconto (R$)</label>
             <input type="number" id="os-desconto" value="0" step="0.01">
-            
             <label>Acréscimo (R$)</label>
             <input type="number" id="os-acrescimo" value="0" step="0.01">
             
             <label style="display: flex; align-items: center; gap: 10px; margin-top: 15px;">
                 <input type="checkbox" id="os-pago" style="width: 20px; height: 20px;"> 
-                <b>Serviço já foi PAGO?</b>
+                <b>Serviço PAGO?</b>
             </label>
 
-            <label style="margin-top: 15px;">Assinatura do Cliente (Assine com o dedo)</label>
-            <div style="border: 1px solid #ccc; background: #fff; border-radius: 5px; margin-top: 5px; overflow: hidden;">
+            <label style="margin-top: 15px;">Assinatura do Cliente</label>
+            <div style="border: 1px solid #ccc; background: #fff; border-radius: 5px;">
                 <canvas id="assinatura-canvas" style="width: 100%; height: 150px; touch-action: none;"></canvas>
             </div>
-            
-            <button class="btn-secondary" onclick="limparAssinatura()" style="margin-top: 5px; padding: 8px;">Limpar Assinatura</button>
+            <button class="btn-secondary" onclick="limparAssinatura()" style="padding: 8px;">Limpar Assinatura</button>
 
-            <button onclick="gerarPDF('nota')" style="background: #28a745; margin-top: 20px;">Finalizar e Gerar PDF</button>
+            <button onclick="salvarOSeGerarPDF()" style="background: #28a745; margin-top: 20px;">Finalizar OS e Gerar PDF</button>
         </div>
     </div>
 
-    <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
+    <!-- TELA RELATÓRIOS -->
+    <div class="container hidden" id="tela-relatorios">
+        <div class="card">
+            <h2>Lista de Compras (Estoque Baixo)</h2>
+            <p style="font-size:12px; color:#666; margin-bottom:10px;">Peças com 2 ou menos unidades no estoque.</p>
+            <div id="lista-compras"></div>
+        </div>
+        <div class="card">
+            <h2>Demanda de Serviços (Concluídos)</h2>
+            <p style="font-size:12px; color:#666; margin-bottom:10px;">Modelos mais atendidos e faturamento.</p>
+            <div id="lista-demanda"></div>
+        </div>
+    </div>
+
+    <!-- BARRA DE NAVEGAÇÃO -->
     <div class="nav-bar">
         <button onclick="mudarAba('tela-inicio', this)" class="active">Início</button>
         <button onclick="mudarAba('tela-clientes', this)">Clientes</button>
         <button onclick="mudarAba('tela-estoque', this)">Estoque</button>
         <button onclick="mudarAba('tela-os', this)">Nova OS</button>
+        <button onclick="mudarAba('tela-relatorios', this)">Relatórios</button>
     </div>
 
-    <!-- BIBLIOTECAS EXTERNAS (PDF e Assinatura) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dexie/3.2.4/dexie.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/signature_pad/4.1.5/signature_pad.umd.min.js"></script>
-    
-    <!-- SEU SCRIPT -->
     <script src="app.js"></script>
-    
-    <!-- ATIVA O MODO OFFLINE -->
     <script>
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('./sw.js');
