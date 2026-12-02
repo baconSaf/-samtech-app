@@ -9,197 +9,343 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="SamTech">
-</head>
-<body>
-
-    <header>SAM<span>TECH</span></header>
-
-    <!-- TELA INICIAL -->
-    <div class="container" id="tela-inicio">
-        <div class="card">
-            <h2>Bem-vindo!</h2>
-            <p>Sistema completo de gestão.</p>
-        </div>
-        <div class="card">
-            <h2>Backup de Segurança</h2>
-            <button onclick="exportarBackup()">Exportar Dados (.json)</button>
-            <button class="btn-secondary" onclick="document.getElementById('importFile').click()">Importar Backup</button>
-            <input type="file" id="importFile" class="hidden" accept=".json" onchange="importarBackup(event)">
-        </div>
-    </div>
-
-    <!-- TELA CLIENTES -->
-    <div class="container hidden" id="tela-clientes">
-        <div class="card">
-            <h2>Novo Cliente</h2>
-            <label>Nome (Obrigatório)</label>
-            <input type="text" id="cli-nome" placeholder="Ex: João da Silva">
-            <label>Contato (Obrigatório)</label>
-            <input type="tel" id="cli-contato" placeholder="Ex: (24) 99999-9999">
-            <label>Endereço (Opcional)</label>
-            <input type="text" id="cli-endereco" placeholder="Rua, número...">
-            <button onclick="salvarCliente()">Salvar Cliente</button>
-        </div>
-        <div class="card">
-            <h2>Clientes Cadastrados</h2>
-            <div id="lista-clientes"></div>
-        </div>
-    </div>
-
-    <!-- TELA ESTOQUE E CADASTROS -->
-    <div class="container hidden" id="tela-estoque">
-        <div class="card">
-            <h2>Cadastrar Marca / Modelo</h2>
-            <label>Marca</label>
-            <input type="text" id="marca-nome" placeholder="Ex: Apple, Samsung...">
-            <button onclick="salvarMarca()" style="padding: 8px;">Adicionar Marca</button>
-            
-            <label style="margin-top: 15px;">Modelo</label>
-            <select id="select-marca-modelo"></select>
-            <input type="text" id="modelo-nome" placeholder="Ex: iPhone 13, Galaxy S22...">
-            <button onclick="salvarModelo()" style="padding: 8px;">Adicionar Modelo</button>
-        </div>
-
-        <div class="card">
-            <h2>Cadastrar Peça no Estoque</h2>
-            <label>Nome da Peça</label>
-            <input type="text" id="peca-nome" placeholder="Ex: Tela OLED">
-            
-            <label>Modelo Compatível (Principal)</label>
-            <select id="peca-modelo"></select>
-            
-            <label>Outros Modelos Compatíveis (Segure Ctrl)</label>
-            <select id="peca-compativel" multiple style="height: 80px;"></select>
-
-            <label>Quantidade</label>
-            <input type="number" id="peca-qtd" value="1">
-            <label>Preço de Custo (R$)</label>
-            <input type="number" id="peca-custo" step="0.01" placeholder="0.00">
-            <label>Preço de Venda (R$)</label>
-            <input type="number" id="peca-venda" step="0.01" placeholder="0.00">
-            <button onclick="salvarPeca()">Salvar Peça</button>
-        </div>
-
-        <div class="card">
-            <h2>Estoque Atual</h2>
-            <div id="lista-pecas"></div>
-        </div>
-    </div>
-
-    <!-- TELA ORDEM DE SERVIÇO -->
-    <div class="container hidden" id="tela-os">
-        <div class="card">
-            <h2>Abertura de OS</h2>
-            
-            <label>Cliente</label>
-            <select id="os-cliente"></select>
-            
-            <div style="display: flex; gap: 10px;">
-                <div style="flex: 1;">
-                    <label>Marca</label>
-                    <select id="os-marca" onchange="carregarModelosOS()"></select>
-                </div>
-                <div style="flex: 1;">
-                    <label>Modelo</label>
-                    <select id="os-modelo"></select>
-                </div>
-            </div>
-
-            <label>Defeito Relatado</label>
-            <textarea id="os-defeito" rows="2"></textarea>
-
-            <div style="display: flex; gap: 10px; margin-top: 10px;">
-                <div style="flex: 1;">
-                    <label>Data Entrada</label>
-                    <input type="date" id="os-data-entrada">
-                </div>
-                <div style="flex: 1;">
-                    <label>Status</label>
-                    <select id="os-status">
-                        <option value="Aberta">Aberta</option>
-                        <option value="Aguardando Peça">Aguardando Peça</option>
-                        <option value="Em Andamento">Em Andamento</option>
-                        <option value="Concluída">Concluída</option>
-                    </select>
-                </div>
-            </div>
-
-            <h3 style="margin-top: 20px;">Adicionar Itens à OS</h3>
-            <select id="os-tipo-item" onchange="mudarTipoItem()">
-                <option value="servico">Mão de Obra / Serviço Livre</option>
-                <option value="peca">Peça do Estoque</option>
-            </select>
-
-            <!-- Item: Serviço -->
-            <div id="div-item-servico">
-                <label>Descrição do Serviço</label>
-                <input type="text" id="os-item-desc" placeholder="Ex: Troca de conector">
-                <label>Valor (R$)</label>
-                <input type="number" id="os-item-valor" step="0.01" placeholder="0.00">
-            </div>
-
-            <!-- Item: Peça -->
-            <div id="div-item-peca" class="hidden">
-                <label>Selecione a Peça</label>
-                <select id="os-peca-id" onchange="preencherValorPeca()"></select>
-                <small style="color:red; display:block; margin-top:5px;" id="aviso-estoque"></small>
-            </div>
-
-            <button class="btn-secondary" onclick="adicionarItemOS()" style="margin-top: 10px;">+ Adicionar Item</button>
-
-            <div id="lista-itens-os" style="margin-top: 15px; background: var(--bg-color); padding: 10px; border-radius: 5px;"></div>
-
-            <h3 style="margin-top: 20px;">Finalização</h3>
-            <label>Desconto (R$)</label>
-            <input type="number" id="os-desconto" value="0" step="0.01">
-            <label>Acréscimo (R$)</label>
-            <input type="number" id="os-acrescimo" value="0" step="0.01">
-            
-            <label style="display: flex; align-items: center; gap: 10px; margin-top: 15px;">
-                <input type="checkbox" id="os-pago" style="width: 20px; height: 20px;"> 
-                <b>Serviço PAGO?</b>
-            </label>
-
-            <label style="margin-top: 15px;">Assinatura do Cliente</label>
-            <div style="border: 1px solid #ccc; background: #fff; border-radius: 5px;">
-                <canvas id="assinatura-canvas" style="width: 100%; height: 150px; touch-action: none;"></canvas>
-            </div>
-            <button class="btn-secondary" onclick="limparAssinatura()" style="padding: 8px;">Limpar Assinatura</button>
-
-            <button onclick="salvarOSeGerarPDF()" style="background: #28a745; margin-top: 20px;">Finalizar OS e Gerar PDF</button>
-        </div>
-    </div>
-
-    <!-- TELA RELATÓRIOS -->
-    <div class="container hidden" id="tela-relatorios">
-        <div class="card">
-            <h2>Lista de Compras (Estoque Baixo)</h2>
-            <p style="font-size:12px; color:#666; margin-bottom:10px;">Peças com 2 ou menos unidades no estoque.</p>
-            <div id="lista-compras"></div>
-        </div>
-        <div class="card">
-            <h2>Demanda de Serviços (Concluídos)</h2>
-            <p style="font-size:12px; color:#666; margin-bottom:10px;">Modelos mais atendidos e faturamento.</p>
-            <div id="lista-demanda"></div>
-        </div>
-    </div>
-
-    <!-- BARRA DE NAVEGAÇÃO -->
-    <div class="nav-bar">
-        <button onclick="mudarAba('tela-inicio', this)" class="active">Início</button>
-        <button onclick="mudarAba('tela-clientes', this)">Clientes</button>
-        <button onclick="mudarAba('tela-estoque', this)">Estoque</button>
-        <button onclick="mudarAba('tela-os', this)">Nova OS</button>
-        <button onclick="mudarAba('tela-relatorios', this)">Relatórios</button>
-    </div>
-
+    
+    <!-- Bibliotecas via CDN (Serão cacheadas para funcionar offline) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dexie/3.2.4/dexie.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/signature_pad/4.1.5/signature_pad.umd.min.js"></script>
+</head>
+<body>
+
+    <!-- CABEÇALHO -->
+    <header class="top-bar">
+        <div class="logo">SAM<span>TECH</span></div>
+        <div class="header-actions">
+            <button class="btn-icon" onclick="abrirModal('modal-config')">⚙️</button>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL (TELAS) -->
+    <main id="app-content">
+        
+        <!-- TELA: INÍCIO (DASHBOARD) -->
+        <section id="tela-inicio" class="tela active">
+            <div class="card dashboard-card">
+                <h2>Bem-vindo à SamTech</h2>
+                <p>Seu sistema de gestão rápido e 100% offline.</p>
+            </div>
+            <div class="grid-2">
+                <div class="card stat-card" onclick="mudarTela('tela-os')">
+                    <span class="icon">📋</span>
+                    <h3>Nova OS</h3>
+                    <p>Abrir ordem de serviço</p>
+                </div>
+                <div class="card stat-card" onclick="mudarTela('tela-estoque')">
+                    <span class="icon">📦</span>
+                    <h3>Estoque</h3>
+                    <p>Gerenciar peças</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TELA: CLIENTES -->
+        <section id="tela-clientes" class="tela">
+            <div class="card">
+                <h2>Cadastro de Clientes</h2>
+                <form id="form-cliente" onsubmit="salvarCliente(event)">
+                    <input type="hidden" id="cli-id">
+                    <div class="form-group">
+                        <label>Nome Completo *</label>
+                        <input type="text" id="cli-nome" required placeholder="Ex: João da Silva">
+                    </div>
+                    <div class="form-group">
+                        <label>WhatsApp / Contato *</label>
+                        <input type="tel" id="cli-contato" required placeholder="(24) 99999-9999">
+                    </div>
+                    <div class="form-group">
+                        <label>Endereço (Opcional)</label>
+                        <input type="text" id="cli-endereco" placeholder="Rua, Número, Bairro">
+                    </div>
+                    <button type="submit" class="btn-primary">Salvar Cliente</button>
+                    <button type="button" class="btn-secondary hidden" id="btn-cancelar-cli" onclick="cancelarEdicaoCliente()">Cancelar Edição</button>
+                </form>
+            </div>
+            <div class="card">
+                <h2>Clientes Cadastrados</h2>
+                <div id="lista-clientes" class="list-container"></div>
+            </div>
+        </section>
+
+        <!-- TELA: ESTOQUE E PEÇAS -->
+        <section id="tela-estoque" class="tela">
+            <div class="tabs-container">
+                <button class="tab-btn active" onclick="mudarAbaEstoque('aba-pecas', this)">Peças</button>
+                <button class="tab-btn" onclick="mudarAbaEstoque('aba-marcas', this)">Marcas/Modelos</button>
+            </div>
+
+            <!-- ABA PEÇAS -->
+            <div id="aba-pecas" class="sub-tela active">
+                <div class="card">
+                    <h2>Cadastrar Peça</h2>
+                    <form id="form-peca" onsubmit="salvarPeca(event)">
+                        <input type="hidden" id="peca-id">
+                        <div class="form-group">
+                            <label>Nome da Peça *</label>
+                            <input type="text" id="peca-nome" required placeholder="Ex: Tela OLED Incell">
+                        </div>
+                        <div class="form-group">
+                            <label>Categoria *</label>
+                            <select id="peca-categoria" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Modelo Principal *</label>
+                            <select id="peca-modelo" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Outros Modelos Compatíveis (Segure Ctrl/Cmd)</label>
+                            <select id="peca-compativel" multiple style="height: 100px;"></select>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label>Qtd. Estoque *</label>
+                                <input type="number" id="peca-estoque" required value="1" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Custo (R$)</label>
+                                <input type="number" id="peca-custo" step="0.01" placeholder="0.00">
+                            </div>
+                            <div class="form-group">
+                                <label>Venda (R$)</label>
+                                <input type="number" id="peca-venda" step="0.01" placeholder="0.00">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">Salvar Peça</button>
+                        <button type="button" class="btn-secondary hidden" id="btn-cancelar-peca" onclick="cancelarEdicaoPeca()">Cancelar Edição</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h2>Estoque Atual</h2>
+                    <input type="text" id="filtro-pecas" onkeyup="filtrarPecas()" placeholder="🔍 Buscar peça...">
+                    <div id="lista-pecas" class="list-container" style="margin-top: 10px;"></div>
+                </div>
+            </div>
+
+            <!-- ABA MARCAS/MODELOS -->
+            <div id="aba-marcas" class="sub-tela">
+                <div class="card">
+                    <h2>Adicionar Marca</h2>
+                    <form id="form-marca" onsubmit="salvarMarca(event)">
+                        <div class="form-group">
+                            <label>Nome da Marca</label>
+                            <input type="text" id="marca-nome" required placeholder="Ex: Apple, Samsung">
+                        </div>
+                        <button type="submit" class="btn-primary">Salvar Marca</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h2>Adicionar Modelo</h2>
+                    <form id="form-modelo" onsubmit="salvarModelo(event)">
+                        <div class="form-group">
+                            <label>Marca *</label>
+                            <select id="modelo-marca" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Nome do Modelo *</label>
+                            <input type="text" id="modelo-nome" required placeholder="Ex: iPhone 13 Pro Max">
+                        </div>
+                        <button type="submit" class="btn-primary">Salvar Modelo</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- TELA: ORDEM DE SERVIÇO (OS) -->
+        <section id="tela-os" class="tela">
+            <div class="card">
+                <h2>Abertura de OS</h2>
+                <form id="form-os">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Cliente *</label>
+                            <select id="os-cliente" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Data Entrada *</label>
+                            <input type="date" id="os-data-entrada" required>
+                        </div>
+                    </div>
+                    
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Marca *</label>
+                            <select id="os-marca" onchange="carregarModelosOS()" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Modelo *</label>
+                            <select id="os-modelo" required></select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Defeito Relatado</label>
+                        <textarea id="os-defeito" rows="2" placeholder="Ex: Tela quebrada, não carrega..."></textarea>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="os-status">
+                                <option value="Aberta">Aberta</option>
+                                <option value="Aguardando Peça">Aguardando Peça</option>
+                                <option value="Em Andamento">Em Andamento</option>
+                                <option value="Concluída">Concluída</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Garantia (Dias)</label>
+                            <input type="number" id="os-garantia" value="90" readonly>
+                        </div>
+                    </div>
+
+                    <h3>Adicionar Itens</h3>
+                    <div class="adicionar-item-box">
+                        <select id="os-tipo-item" onchange="mudarTipoItem()">
+                            <option value="servico">Mão de Obra / Serviço</option>
+                            <option value="peca">Peça do Estoque</option>
+                        </select>
+
+                        <!-- Item: Serviço -->
+                        <div id="div-item-servico">
+                            <input type="text" id="os-servico-desc" placeholder="Descrição do serviço">
+                            <input type="number" id="os-servico-valor" step="0.01" placeholder="Valor R$">
+                        </div>
+
+                        <!-- Item: Peça -->
+                        <div id="div-item-peca" class="hidden">
+                            <select id="os-peca-id" onchange="preencherValorPeca()"></select>
+                            <small id="aviso-estoque" style="color:#ff4444; display:block; margin-top:5px;"></small>
+                        </div>
+
+                        <button type="button" class="btn-secondary" onclick="adicionarItemOS()" style="margin-top: 10px;">+ Adicionar Item</button>
+                    </div>
+
+                    <div id="lista-itens-os" class="os-items-list"></div>
+
+                    <div class="resumo-os">
+                        <div class="form-group">
+                            <label>Desconto (R$)</label>
+                            <input type="number" id="os-desconto" value="0" step="0.01" onchange="calcularTotalOS()">
+                        </div>
+                        <div class="form-group">
+                            <label>Acréscimo (R$)</label>
+                            <input type="number" id="os-acrescimo" value="0" step="0.01" onchange="calcularTotalOS()">
+                        </div>
+                        <div class="total-box">
+                            <span>Total:</span>
+                            <span id="os-total-display">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label>Forma de Pagamento</label>
+                        <select id="os-pagamento">
+                            <option value="Pix">Pix</option>
+                            <option value="Dinheiro">Dinheiro</option>
+                            <option value="Cartão Crédito">Cartão de Crédito</option>
+                            <option value="Cartão Débito">Cartão de Débito</option>
+                            <option value="Pendente">Pendente</option>
+                        </select>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="os-pago">
+                        <label for="os-pago">Serviço já foi PAGO?</label>
+                    </div>
+
+                    <div class="assinatura-box">
+                        <label>Assinatura do Cliente</label>
+                        <div class="canvas-container">
+                            <canvas id="assinatura-canvas"></canvas>
+                        </div>
+                        <button type="button" class="btn-secondary" onclick="limparAssinatura()">Limpar Assinatura</button>
+                    </div>
+
+                    <button type="button" class="btn-primary btn-success" onclick="salvarOSeGerarPDF()">Finalizar OS e Gerar PDF</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- TELA: RELATÓRIOS -->
+        <section id="tela-relatorios" class="tela">
+            <div class="card">
+                <h2>Filtros de Relatório</h2>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Data Inicial</label>
+                        <input type="date" id="rel-data-inicio">
+                    </div>
+                    <div class="form-group">
+                        <label>Data Final</label>
+                        <input type="date" id="rel-data-fim">
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="gerarRelatorio()">Gerar Relatório</button>
+            </div>
+
+            <div class="card">
+                <h2>Lista de Compras (Estoque Baixo)</h2>
+                <div id="rel-compras" class="list-container"></div>
+                <button class="btn-secondary" onclick="exportarPDFCompras()">Baixar PDF de Compras</button>
+            </div>
+
+            <div class="card">
+                <h2>Desempenho de Serviços</h2>
+                <div id="rel-servicos" class="list-container"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
+    <nav class="bottom-nav">
+        <button onclick="mudarTela('tela-inicio', this)" class="active">
+            <span class="nav-icon">🏠</span><span>Início</span>
+        </button>
+        <button onclick="mudarTela('tela-clientes', this)">
+            <span class="nav-icon">👥</span><span>Clientes</span>
+        </button>
+        <button onclick="mudarTela('tela-estoque', this)">
+            <span class="nav-icon">📦</span><span>Estoque</span>
+        </button>
+        <button onclick="mudarTela('tela-os', this)">
+            <span class="nav-icon">🛠️</span><span>Nova OS</span>
+        </button>
+        <button onclick="mudarTela('tela-relatorios', this)">
+            <span class="nav-icon">📊</span><span>Relatórios</span>
+        </button>
+    </nav>
+
+    <!-- MODAL DE CONFIGURAÇÕES E BACKUP -->
+    <div id="modal-config" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-btn" onclick="fecharModal('modal-config')">&times;</span>
+            <h2>Configurações e Backup</h2>
+            <p>Exporte seus dados para não perder nada ao trocar de celular.</p>
+            <button class="btn-primary" onclick="exportarBackup()">Exportar Backup (.json)</button>
+            
+            <p style="margin-top: 20px;">Restaurar dados de um backup:</p>
+            <input type="file" id="importFile" accept=".json" onchange="importarBackup(event)" style="display: block; margin-bottom: 20px;">
+            
+            <button class="btn-secondary" onclick="fecharModal('modal-config')">Fechar</button>
+        </div>
+    </div>
+
+    <!-- SCRIPT PRINCIPAL -->
     <script src="app.js"></script>
     <script>
+        // Registro do Service Worker para funcionar offline
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js');
+            navigator.serviceWorker.register('./sw.js').then(reg => reg.update());
         }
     </script>
 </body>
